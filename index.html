@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Birthday Universe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            width: 100vw;
+            background: linear-gradient(135deg, #004E92 0%, #000428 50%, #004E92 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .header-title {
+            position: absolute;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #87CEEB;
+            font-size: 2.5rem;
+            font-weight: 300;
+            text-align: center;
+            letter-spacing: 8px;
+            line-height: 1.2;
+            z-index: 10;
+        }
+
+        .search-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            gap: 40px;
+            margin-top: 120px;
+            margin-bottom: 100px;
+        }
+
+        .typing-container {
+            color: white;
+            font-size: 1rem;
+            text-align: center;
+            line-height: 1.5;
+            max-width: 400px;
+            min-height: 60px;
+        }
+
+        #typed-text {
+            display: inline;
+        }
+        
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1em;
+            background-color: white;
+            animation: blink 1s step-end infinite;
+            margin-left: 2px;
+            vertical-align: middle;
+        }
+        
+        @keyframes blink {
+            from, to {
+                background-color: transparent;
+            }
+            50% {
+                background-color: white;
+            }
+        }
+
+        .birthday-label {
+            color: white;
+            font-size: 18px;
+            font-weight: 500;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .date-input-wrapper {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .date-input {
+            background-color: #000428;
+            border: none;
+            border-radius: 12px;
+            padding: 16px 20px;
+            font-size: 16px;
+            color: white;
+            outline: none;
+            min-width: 200px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .date-input::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+
+        .date-input::-webkit-datetime-edit {
+            color: white;
+        }
+
+        .date-input::-webkit-datetime-edit-text {
+            color: white;
+        }
+
+        .date-input::-webkit-datetime-edit-month-field {
+            color: white;
+        }
+
+        .date-input::-webkit-datetime-edit-day-field {
+            color: white;
+        }
+
+        .date-input::-webkit-datetime-edit-year-field {
+            color: white;
+        }
+
+        .glow-effect {
+            position: absolute;
+            top: -3px;
+            left: -3px;
+            right: -3px;
+            bottom: -3px;
+            background: linear-gradient(45deg, transparent, #90EE90, transparent, #90EE90, transparent);
+            border-radius: 28px;
+            z-index: 1;
+            animation: rotate 3s linear infinite;
+            opacity: 0.4;
+        }
+
+        @keyframes rotate {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .results-container {
+            display: none;
+            max-width: 900px;
+            width: 90%;
+            margin: 40px auto;
+            padding: 30px;
+            background: rgba(0, 4, 40, 0.7);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(144, 238, 144, 0.3);
+        }
+
+        .results-container.show {
+            display: block;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(135, 206, 235, 0.1);
+            border-radius: 15px;
+            border-left: 4px solid #90EE90;
+        }
+
+        .section-title {
+            color: #87CEEB;
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .section-content {
+            color: white;
+            line-height: 1.6;
+            font-size: 1rem;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            background: rgba(0, 30, 60, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid rgba(144, 238, 144, 0.2);
+        }
+
+        .stat-number {
+            color: #90EE90;
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            color: #87CEEB;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .cosmic-fact {
+            background: rgba(144, 238, 144, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border-left: 3px solid #90EE90;
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 14px;
+            font-weight: normal;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer::before {
+            content: '';
+            width: 30px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #90EE90, transparent);
+            border-radius: 1px;
+        }
+
+        .footer::after {
+            content: '';
+            width: 30px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #90EE90, transparent);
+            border-radius: 1px;
+        }
+
+        .loading {
+            color: #90EE90;
+            text-align: center;
+            font-size: 1.1rem;
+            margin: 20px 0;
+        }
+
+        .loading::after {
+            content: '';
+            animation: dots 1.5s infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: ''; }
+            40% { content: '.'; }
+            60% { content: '..'; }
+            80%, 100% { content: '...'; }
+        }
+
+        .next-birthday-btn {
+            background: linear-gradient(45deg, #004E92, #000428);
+            border: 2px solid #90EE90;
+            border-radius: 25px;
+            padding: 15px 30px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 30px auto 0;
+            display: none;
+            text-align: center;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 15px rgba(144, 238, 144, 0.3);
+        }
+
+        .next-birthday-btn.show {
+            display: block;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .next-birthday-btn:hover {
+            background: linear-gradient(45deg, #90EE90, #87CEEB);
+            color: #000428;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(144, 238, 144, 0.4);
+        }
+
+        .next-birthday-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 3px 10px rgba(144, 238, 144, 0.3);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .header-title {
+                font-size: 1.8rem;
+                letter-spacing: 4px;
+                top: 30px;
+            }
+            
+            .results-container {
+                margin: 20px auto;
+                padding: 20px;
+            }
+            
+            .section-title {
+                font-size: 1.2rem;
+            }
+            
+            .stat-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-title {
+                font-size: 1.4rem;
+                letter-spacing: 2px;
+                top: 20px;
+            }
+            
+            .results-container {
+                width: 95%;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header-title">
+        ANUNAY'S WEB<br>[WELCOME]
+    </div>
+    
+    <div class="search-container">
+        <div class="typing-container">
+            <p id="typed-text"></p>
+            <span class="cursor"></span>
+        </div>
+        <div class="birthday-label">Select your birthday</div>
+        <div class="date-input-wrapper">
+            <div class="glow-effect"></div>
+            <input type="date" class="date-input" id="birthdateInput">
+        </div>
+    </div>
+
+    <div class="results-container" id="resultsContainer">
+        <div id="loadingDiv" class="loading" style="display: none;">Exploring the cosmos for your birthday</div>
+        <div id="resultsContent"></div>
+        <button class="next-birthday-btn" id="nextBirthdayBtn" onclick="exploreAnotherBirthday()">
+            🌟 Explore Another Birthday 🌟
+        </button>
+    </div>
+    
+    <div class="footer">
+        Created by Anunay
+    </div>
+
+    <script>
+        // Astronomical events database (sample data)
+        const astronomicalEvents = {
+            '01-01': ['Quadrantid meteor shower peak', 'Earth closest to Sun (Perihelion)'],
+            '01-15': ['Wolf Moon traditionally visible', 'Venus at greatest elongation'],
+            '02-14': ['Valentine\'s Day coincides with Aquarius constellation prominence'],
+            '03-20': ['Spring Equinox (around this date)', 'Day and night equal length'],
+            '04-22': ['Lyrid meteor shower peak', 'Earth Day - cosmic perspective'],
+            '05-05': ['Eta Aquariid meteor shower', 'Cinco de Mayo under the stars'],
+            '06-21': ['Summer Solstice (around this date)', 'Longest day in Northern Hemisphere'],
+            '07-04': ['Independence Day fireworks compete with stars'],
+            '08-12': ['Perseid meteor shower peak', 'One of the best meteor showers'],
+            '09-22': ['Autumn Equinox (around this date)', 'Harvest Moon season'],
+            '10-31': ['Halloween under autumn constellations', 'Orion returns to evening sky'],
+            '11-17': ['Leonid meteor shower', 'Spectacular meteor storms possible'],
+            '12-14': ['Geminid meteor shower peak', 'Winter constellation season begins'],
+            '12-25': ['Christmas star tradition', 'Winter solstice recent']
+        };
+
+        // Historical cosmic facts
+        const cosmicFacts = [
+            "The light from distant stars that reached Earth on your birthday began its journey years ago",
+            "Your birthday shares the cosmic radiation background that's been traveling since the Big Bang",
+            "The same constellations visible on your birth date have guided humans for thousands of years",
+            "Supernovas exploding in distant galaxies sent light that may have reached Earth on your birthday",
+            "The Moon's gravitational pull was affecting Earth's tides on the exact moment you were born",
+            "Solar wind particles were continuously streaming past Earth on your birthday",
+            "The Milky Way galaxy completed part of its 225-million-year rotation since your birth",
+            "Cosmic rays from deep space were constantly bombarding Earth's atmosphere on your birthday"
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const textToType = "Hey buddy! Type in your birthday to explore the important events and fun facts linked to your special day!";
+            const typedTextElement = document.getElementById('typed-text');
+            const birthdateInput = document.getElementById('birthdateInput');
+            const resultsContainer = document.getElementById('resultsContainer');
+            const loadingDiv = document.getElementById('loadingDiv');
+            const resultsContent = document.getElementById('resultsContent');
+            const typingSpeed = 50;
+            let i = 0;
+
+            function typeWriter() {
+                if (i < textToType.length) {
+                    typedTextElement.textContent += textToType.charAt(i);
+                    i++;
+                    setTimeout(typeWriter, typingSpeed);
+                }
+            }
+            typeWriter();
+
+            // Handle date input change
+            birthdateInput.addEventListener('change', function() {
+                if (this.value) {
+                    showBirthdayUniverse(this.value);
+                }
+            });
+
+            function showBirthdayUniverse(birthdate) {
+                // Show loading
+                loadingDiv.style.display = 'block';
+                resultsContainer.classList.add('show');
+                resultsContent.innerHTML = '';
+
+                // Simulate loading time for dramatic effect
+                setTimeout(() => {
+                    loadingDiv.style.display = 'none';
+                    generateBirthdayUniverse(birthdate);
+                }, 1500);
+            }
+
+            function generateBirthdayUniverse(birthdate) {
+                const birthDate = new Date(birthdate);
+                const today = new Date();
+                const monthDay = String(birthDate.getMonth() + 1).padStart(2, '0') + '-' + String(birthDate.getDate()).padStart(2, '0');
+                
+                // Calculate age and days lived
+                const ageInMs = today - birthDate;
+                const ageInDays = Math.floor(ageInMs / (1000 * 60 * 60 * 24));
+                const ageInYears = Math.floor(ageInDays / 365.25);
+                const ageInHours = ageInDays * 24;
+                const ageInMinutes = ageInHours * 60;
+
+                // Get astronomical events for the date
+                const astronomicalEventsForDate = astronomicalEvents[monthDay] || [
+                    'Unique cosmic alignment on your special day',
+                    'Stars were perfectly positioned for your arrival'
+                ];
+
+                // Get random cosmic facts
+                const randomFacts = getRandomItems(cosmicFacts, 3);
+
+                // Generate the results HTML
+                const resultsHTML = `
+                    <div class="section">
+                        <div class="section-title">🌟 YOUR COSMIC STATISTICS</div>
+                        <div class="section-content">
+                            <div class="stat-grid">
+                                <div class="stat-item">
+                                    <span class="stat-number">${ageInYears}</span>
+                                    <div class="stat-label">Years on Earth</div>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-number">${ageInDays.toLocaleString()}</span>
+                                    <div class="stat-label">Days Lived</div>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-number">${ageInHours.toLocaleString()}</span>
+                                    <div class="stat-label">Hours Experienced</div>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-number">${ageInMinutes.toLocaleString()}</span>
+                                    <div class="stat-label">Minutes of Life</div>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-number">${Math.floor(ageInYears * 31.5)}</span>
+                                    <div class="stat-label">Sunsets Witnessed</div>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-number">${Math.floor(ageInDays * 2160)}</span>
+                                    <div class="stat-label">Heartbeats (approx)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">🌌 ASTRONOMICAL EVENTS ON YOUR BIRTHDAY</div>
+                        <div class="section-content">
+                            ${astronomicalEventsForDate.map(event => `
+                                <div class="cosmic-fact">
+                                    <strong>✨ ${event}</strong>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">🚀 COSMIC FACTS ABOUT YOUR BIRTH DATE</div>
+                        <div class="section-content">
+                            ${randomFacts.map(fact => `
+                                <div class="cosmic-fact">
+                                    🌟 ${fact}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">🪐 YOUR UNIVERSAL CONNECTION</div>
+                        <div class="section-content">
+                            <div class="cosmic-fact">
+                                🌠 <strong>Light Travel:</strong> Light from the nearest star (Proxima Centauri) that started its journey when you were born is still traveling through space!
+                            </div>
+                            <div class="cosmic-fact">
+                                🌙 <strong>Lunar Cycles:</strong> You've witnessed approximately ${Math.floor(ageInDays / 29.5)} full moon cycles since your birth.
+                            </div>
+                            <div class="cosmic-fact">
+                                🌍 <strong>Earth's Journey:</strong> Our planet has traveled ${Math.floor(ageInYears * 584)} million miles around the Sun since you were born.
+                            </div>
+                            <div class="cosmic-fact">
+                                ⭐ <strong>Stellar Fact:</strong> The stars you see on your birthday are the same ones that shone when you took your first breath, connecting you to the cosmos forever.
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                resultsContent.innerHTML = resultsHTML;
+                
+                // Show the next birthday button
+                document.getElementById('nextBirthdayBtn').classList.add('show');
+                
+                // Smooth scroll to results
+                resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            function getRandomItems(array, count) {
+                const shuffled = array.sort(() => 0.5 - Math.random());
+                return shuffled.slice(0, count);
+            }
+        });
+
+        // Function to explore another birthday
+        function exploreAnotherBirthday() {
+            const birthdateInput = document.getElementById('birthdateInput');
+            const resultsContainer = document.getElementById('resultsContainer');
+            const nextBirthdayBtn = document.getElementById('nextBirthdayBtn');
+            
+            // Hide results and button
+            resultsContainer.classList.remove('show');
+            nextBirthdayBtn.classList.remove('show');
+            
+            // Clear the date input
+            birthdateInput.value = '';
+            
+            // Smooth scroll back to top
+            document.querySelector('.search-container').scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'center' 
+            });
+            
+            // Reset results container after animation
+            setTimeout(() => {
+                resultsContainer.style.display = 'none';
+            }, 600);
+        }
+    </script>
+</body>
+</html>
